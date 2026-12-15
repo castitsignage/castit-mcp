@@ -1,0 +1,796 @@
+{
+  "identifier": "castit",
+  "name": "Castit Digital Signage",
+  "version": "0.1.0",
+  "description": "Hosted MCP server for Castit digital signage: see which screens are online and what each plays, make slides from Castit's templates, put them in playlists on a schedule, and publish. Every change is previewed first and made only after you say yes. Sign in with your Castit login (OAuth).",
+  "author": "GuideLites DOO",
+  "authorUrl": "https://castitsignage.com",
+  "homepage": "https://castitsignage.com/resources/ai-connections",
+  "cloudEndpoint": "https://app.castit.nl/client-mcp",
+  "icon": "https://raw.githubusercontent.com/castitsignage/castit-mcp/main/assets/logo.png",
+  "category": "productivity",
+  "tags": [
+    "digital-signage",
+    "signage",
+    "screens",
+    "playlists",
+    "content-management",
+    "remote",
+    "oauth"
+  ],
+  "tools": [
+    {
+      "name": "whoami",
+      "description": "Who this connection is signed in as, and what they may do. account: its name, its plan (essential, professional or enterprise), draft_publish (whether changes to screens wait as a draft until someone who may publish publishes them) and departments_on (whether screens are split into departments). member: the person's role (moderator, member, content_editor or viewer; admin and reseller are the platform's staff and a dealer's), their departments (none when they see every screen) and may_publish. screens: of the screens this person sees, how many are online now, offline, or never_connected (no player of the screen has ever connected, or it has none). licences: player licences used (a player is on them) and free (a new player can be paired to them). scope: read, or read_write when this connection may make changes too. Never prices or invoices.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "screens",
+      "description": "The screens this person sees, as the CMS lists them (their departments applied), by name. Filter by search (words in the screen's name or one of its labels), department (a department's name, as whoami lists it), state (online: one of its players is connected now; offline: none is, and one has connected before; never_connected: none of its players ever connected, or it has none) and offline_more_than_hours (offline screens whose last player went offline more than that many hours ago). Per screen: screen_id, name, cms_url (its page in the CMS), department (null when it is in none, or departments are off), orientation (landscape or portrait), state, last_seen (UTC: when an offline screen went offline) and offline_hours; its players (the first 3, of player_count), each with player_id, name, cms_url, state (online, screen_off, no_screen or app_hidden while connected, else offline or never_connected), state_since (UTC: when a connected player's state began), last_seen (UTC: when an offline one went offline) and offline_hours, and problems (why the CMS shows a connected player dark: no_display, restart_loop, browser_crash_loop or client_app_down); plays (item_count: the items of its line-up; first_items: the first 3, each with kind, item_id, name and cms_url; event_count: its schedule events); and draft_waiting (a change to its line-up or to one of its schedule events waits as a draft until someone who may publish publishes it). At most limit screens (20 when left out, at most 30), from offset; total says how many match, and next_offset, when more follow, is the offset of the next page. A key is left out when its value is not known. For one screen's line-up, widgets and agenda, use screen.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Words in the screen's name or one of its labels."
+          },
+          "department": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "A department's name, as whoami lists it."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "online",
+              "offline",
+              "never_connected"
+            ]
+          },
+          "offline_more_than_hours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8760
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "The next_offset of the page before."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "screen",
+      "description": "One screen this person sees, by its screen_id (from screens). screen: its name, cms_url, department, orientation, state, last_seen, offline_hours and draft_waiting as screens gives them, and its players (at most 50, of player_count), each with player_id, name, cms_url, state (online, screen_off, no_screen or app_hidden while connected, else offline or never_connected), state_since (UTC: when a connected player's state began), last_seen (UTC: when an offline one went offline) and offline_hours, and problems (why the CMS shows a connected player dark: no_display, restart_loop, browser_crash_loop or client_app_down). line_up: what it plays, in order, from line_up_offset, at most 50 items (total, next_offset when more follow): each with position, kind (image, video, slide, playlist, app, image_editor or video_wall_split), item_id (the library item), name, app (an app's type), cms_url, duration_seconds, schedule (the item's own window, wherever it plays; null when it has none) and screen_schedule (its window on this screen only). widgets: at most 20 items of total, each with widget_id, kind (app or logo), item_id, name, app for an app, and cms_url (the screen's widgets in the CMS). agenda: the schedule events that play in the next 7 days on the screen's wall clock, in its timezone, from starts to ends, the soonest first, from agenda_offset, at most 20 (total, next_offset when more follow): each with event_id, name, cms_url, playable (false: the screen never gets it, as when its line-up is empty or nothing in it can play), item_count, schedule and occurrences (each window's starts and ends, on the screen's wall clock). A schedule window: from_date and from_time when it has a start, until_date and until_time when it has an end (no until_time: through the end of that day), and weekdays (each a weekday, with from_time and until_time when it has hours) or hours (the same from_time and until_time every day); an until_time at or before the from_time runs past midnight. The live line-up: a draft waiting is not in it. No screenshots.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "screen_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The screen's screen_id, as screens lists it."
+          },
+          "line_up_offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "Where the line-up starts: its next_offset of the answer before."
+          },
+          "agenda_offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "Where the agenda's events start: its next_offset of the answer before."
+          }
+        },
+        "required": [
+          "screen_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "playlists",
+      "description": "The account's playlists, by name. Filter by search (words in the playlist's name or description). Per playlist: playlist_id, name, description (when it has one), cms_url (its page in the CMS), item_count (the items of its line-up), duration_seconds (all of them once), draft_waiting (a change to its line-up waits as a draft until someone who may publish publishes it) and used_in, where it plays: screen_count (the screens it plays on, each once, its schedule events' screens included: the CMS's \"On n screens\"), playlist_count (the playlists that hold it), event_count (schedule events that play it), app_count (apps that play it), slide_count (slides whose design shows it), draft_count (drafts waiting that hold it), in_brand_kit, hidden_count (places on screens of other departments, which this person does not see: counted, never named), place_count (all the places) and places, each with place (playlist, app, slide, brand_kit, screen, event or draft), place_id, name, cms_url, screen (an event's screen: screen_id and name) and draft_of (what a draft waits on: screen, event or playlist). Here places holds the first 3. At most limit playlists (20 when left out, at most 30), from offset; total says how many match, and next_offset, when more follow, is the offset of the next page. For one playlist's line-up and every place it plays, use playlist.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Words in the playlist's name or description."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "The next_offset of the page before."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "playlist",
+      "description": "One playlist of the account, by its playlist_id (from playlists or library). playlist: its name, description, cms_url, item_count, duration_seconds, draft_waiting and used_in as playlists gives them, its places a page of every place, from places_offset, at most 50 (place_count says how many there are; limit, offset, and next_offset when more follow). line_up: what it plays, in order, from line_up_offset, at most 50 items (total, next_offset when more follow): each with position, kind (image, video, slide, playlist, app or image_editor), item_id (the library item), name, app (an app's type), cms_url, duration_seconds and schedule (the item's own window, wherever it plays; null when it has none). A schedule window: from_date and from_time when it has a start, until_date and until_time when it has an end (no until_time: through the end of that day), and weekdays (each a weekday, with from_time and until_time when it has hours) or hours (the same from_time and until_time every day); an until_time at or before the from_time runs past midnight. The live line-up: a draft waiting is not in it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "playlist_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The playlist's playlist_id, as playlists lists it."
+          },
+          "line_up_offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "Where the line-up starts: its next_offset of the answer before."
+          },
+          "places_offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "Where used_in's places start: its next_offset of the answer before."
+          }
+        },
+        "required": [
+          "playlist_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "library",
+      "description": "The account's library: its images, videos, PDFs, slides and app instances, by name. Filter by search (words in the name), kind (image, video, pdf, slide or app), folder (a library or slide folder's name, its sub-folders included; apps are in no folder) and unused (true: only what nothing uses, as the CMS library's Unused filter finds it: in no playlist, on no screen or schedule event, in no app, no slide's design, no draft waiting and not the account's brand kit). Per item: kind, item_id, name, app (an app's type), cms_url, folder (its folder's name; null in the top folder), size_bytes (an image's, video's or PDF's file), orientation (landscape, portrait or square; a PDF's first page), length_seconds (a video's, or a PDF's: each page in turn), thumbnail_url (a small picture of it) and used_in: screen_count (the screens it plays on, each once, its schedule events' screens included: the CMS's \"On n screens\"), playlist_count (the playlists that hold it), event_count (schedule events that play it), app_count (apps that play it), slide_count (slides whose design shows it), draft_count (drafts waiting that hold it), in_brand_kit, hidden_count (places on screens of other departments, which this person does not see: counted, never named), place_count (all the places) and places, each with place (playlist, app, slide, brand_kit, screen, event or draft), place_id, name, cms_url, screen (an event's screen: screen_id and name) and draft_of (what a draft waits on: screen, event or playlist). Here places holds the first 3. An app is named by its name and type only, never its settings; an app the CMS has no page for is left out, as the CMS leaves it out. A file whose file is gone is left out of its page, as the CMS's library leaves it out (total still counts it). A key is left out when its value is not known. At most limit items (20 when left out, at most 30), from offset; total says how many match, and next_offset, when more follow, is the offset of the next page.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Words in the item's name."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "pdf",
+              "slide",
+              "app"
+            ]
+          },
+          "folder": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "A library or slide folder's name."
+          },
+          "unused": {
+            "type": "boolean",
+            "description": "true: only what nothing uses."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "The next_offset of the page before."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "slide",
+      "description": "One slide of this account, by its slide_id. slide: slide_id, name, cms_url (the slide in the editor), orientation (landscape or portrait, from its size), width and height (pixels), picture (true: the picture of the slide follows this answer as an image; false: picture_missing says why: not_rendered when it has no picture yet, unreadable, or too_large), text_boxes: its text boxes in the design's order, each with text_box_id and its text (lines as \\n), text_cut (true: the text shown stops short, the answer's room for text being spent) and from_data (true: a dataset fills this box on the screen, so its text here is a placeholder); text_box_total says how many it has. A text_box_id names one text box of the design and stays the same on every read; it is null for a box that has no id of its own, shares it with another box, or is filled from a dataset: such a box cannot be given new text. 60 text boxes and 5000 characters of their text at most. places: where it plays, as the CMS lists where an item is used, at most 25 of place_total, each a place (playlist, screen, event: a screen's schedule event, app: an app that plays it, or draft: a draft waiting to be published that holds it, with draft_of screen, event or playlist) with its name, cms_url and ID (playlist_id, screen_id, event_id with its screen_id, item_id for an app); hidden_places counts the places on screens this person does not see, never named. A key is left out when its value is not known.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slide_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The slide's ID, as a screen's or playlist's line-up names it (item_id of a slide)."
+          }
+        },
+        "required": [
+          "slide_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "slide_templates",
+      "description": "The template gallery, the designs a new slide can be made from. Filter by label (one of the gallery's labels, in the language asked or in English, case aside), orientation (landscape or portrait: from the design's size, a square one counting as portrait) and search (text found as one phrase, case aside, in the name or description, in the language asked or in English: \"menu\" finds \"Lunch menu\", \"christmas menu\" does not find \"Menu for Christmas\"). language (en, nl, sr, de, es, it) is the language of the names, descriptions and labels; when it is left out, this person's own. Per template: template_id, name, description, labels (each a label_id and label), orientation, width and height (pixels), thumbnail_url (a picture of it), cms_url (the template in the editor), and text_boxes: its text boxes in the design's order, each with text_box_id and its text (lines as \\n), text_cut (true: the text shown stops short, the answer's room for text being spent) and from_data (true: a dataset fills this box on the screen, so its text here is a placeholder); text_box_total says how many it has. A text_box_id names one text box of the design and stays the same on every read; it is null for a box that has no id of its own, shares it with another box, or is filled from a dataset: such a box cannot be given new text. Their text is the template's sample text: a slide is made from a template by giving its text boxes new text by text_box_id. 20 text boxes and 600 characters of their text at most. At most limit templates (5 when left out, at most 10), from offset; total says how many match, and next_offset, when more follow, is the offset of the next page. A key is left out when its value is not known.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Text in the template's name or description, found as one phrase."
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "One of the gallery's labels, as the templates list them."
+          },
+          "orientation": {
+            "type": "string",
+            "enum": [
+              "landscape",
+              "portrait"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "nl",
+              "sr",
+              "de",
+              "es",
+              "it"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "The next_offset of the page before."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_to_playlist",
+      "description": "Put one item of the library (an image, video, slide or app instance) into one or more playlists, at a position and for a duration, and optionally give the item its own schedule window. Two calls: the first previews and changes nothing (every playlist and screen it touches, what is there now and after, from when it may play, whether it lands as a draft, and a preview_id); show the preview to the person, and only once they say yes, call again with the same arguments, confirm: true and the preview_id. A schedule window is the item's own, as in the CMS: it holds in every playlist and on every screen the item plays on, and goes live at once, even when the playlists change as a draft. Nothing is removed or deleted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "item_kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "slide",
+              "app"
+            ],
+            "description": "The item's kind, as the library names it."
+          },
+          "item_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The library item's ID."
+          },
+          "playlist_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 1,
+            "maxItems": 25,
+            "description": "The playlists the item goes into, by ID; at most 25."
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Where the item goes in each playlist: 1 is first. Left out, or past the end: last."
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 86400,
+            "description": "How many seconds the item plays each time. Left out: its own duration. A video always plays for its own length, so leave it out for a video, and for an app that plays its own length (a Menu Board showing a page at a time)."
+          },
+          "schedule": {
+            "type": "object",
+            "description": "The item's own schedule window, on the screens' clock: when it may play, wherever it plays. Left out, the item keeps the window it has. Give at least one field.",
+            "properties": {
+              "start_date": {
+                "type": "string",
+                "format": "date",
+                "description": "The first day it plays, YYYY-MM-DD."
+              },
+              "start_time": {
+                "type": "string",
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "description": "With start_date: from what time on that day, HH:MM. Left out: 00:00."
+              },
+              "end_date": {
+                "type": "string",
+                "format": "date",
+                "description": "The last day it plays, YYYY-MM-DD."
+              },
+              "end_time": {
+                "type": "string",
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "description": "With end_date: until what time on that day, HH:MM. Left out: through the end of that day."
+              },
+              "weekdays": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "mon",
+                    "tue",
+                    "wed",
+                    "thu",
+                    "fri",
+                    "sat",
+                    "sun"
+                  ]
+                },
+                "minItems": 1,
+                "description": "Only on these days of the week. Left out: every day."
+              },
+              "hours_from": {
+                "type": "string",
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "description": "Each day it plays, from this time, HH:MM; give hours_until too."
+              },
+              "hours_until": {
+                "type": "string",
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "description": "Each day it plays, until this time, HH:MM. Earlier than hours_from: until that time the next morning."
+              }
+            },
+            "additionalProperties": false
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Leave it out to preview: nothing changes, and the answer has a preview_id. Only after the person has seen the preview and said yes: true, with the same arguments and that preview_id."
+          },
+          "preview_id": {
+            "type": "string",
+            "description": "With confirm: the preview_id the preview answered (prv_ and 20 hex characters). It works once, for 15 minutes, for exactly the arguments it was made for."
+          }
+        },
+        "required": [
+          "item_kind",
+          "item_id",
+          "playlist_ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "schedule_item",
+      "description": "Give one item of the library (an image, video, slide or app instance) its own schedule window (dates, days of the week, hours), or take its window away so it plays at any time (play_always). The window is the item's own, as in the CMS: it holds in every playlist and on every screen the item plays on, and goes live at once, never as a draft. Two calls: the first previews and changes nothing (the window now and after, every playlist and screen it holds on, from when the item may play, and a preview_id); show the preview to the person, and only once they say yes, call again with the same arguments, confirm: true and the preview_id. Nothing is removed or deleted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "item_kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "slide",
+              "app"
+            ],
+            "description": "The item's kind, as the library names it."
+          },
+          "item_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The library item's ID."
+          },
+          "schedule": {
+            "description": "The item's new window, on the screens' clock: when it may play, wherever it plays. It replaces the window the item has. Give this or play_always.",
+            "type": "object",
+            "properties": {
+              "start_date": {
+                "type": "string",
+                "format": "date",
+                "description": "The first day it plays, YYYY-MM-DD."
+              },
+              "start_time": {
+                "type": "string",
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "description": "With start_date: from what time on that day, HH:MM. Left out: 00:00."
+              },
+              "end_date": {
+                "type": "string",
+                "format": "date",
+                "description": "The last day it plays, YYYY-MM-DD."
+              },
+              "end_time": {
+                "type": "string",
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "description": "With end_date: until what time on that day, HH:MM. Left out: through the end of that day."
+              },
+              "weekdays": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "mon",
+                    "tue",
+                    "wed",
+                    "thu",
+                    "fri",
+                    "sat",
+                    "sun"
+                  ]
+                },
+                "minItems": 1,
+                "description": "Only on these days of the week. Left out: every day."
+              },
+              "hours_from": {
+                "type": "string",
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "description": "Each day it plays, from this time, HH:MM; give hours_until too."
+              },
+              "hours_until": {
+                "type": "string",
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "description": "Each day it plays, until this time, HH:MM. Earlier than hours_from: until that time the next morning."
+              }
+            },
+            "additionalProperties": false
+          },
+          "play_always": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "true takes the item's window away: it plays at any time, wherever it plays. Give this or schedule."
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Leave it out to preview: nothing changes, and the answer has a preview_id. Only after the person has seen the preview and said yes: true, with the same arguments and that preview_id."
+          },
+          "preview_id": {
+            "type": "string",
+            "description": "With confirm: the preview_id the preview answered (prv_ and 20 hex characters). It works once, for 15 minutes, for exactly the arguments it was made for."
+          }
+        },
+        "required": [
+          "item_kind",
+          "item_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "remove_from_playlist",
+      "description": "Take one item of the library (an image, video, slide or app instance) off one or more playlists: every entry of it in each playlist goes. The item stays in the library, so it can be put back; nothing is deleted. Two calls: the first previews and changes nothing (each playlist now and after, the screens it plays on, whether it lands as a draft, and a preview_id); show the preview to the person, and only once they say yes, call again with the same arguments, confirm: true and the preview_id. A playlist always keeps at least one item, so an item cannot come off a playlist that holds nothing else.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "item_kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "slide",
+              "app"
+            ],
+            "description": "The item's kind, as the library names it."
+          },
+          "item_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The library item's ID."
+          },
+          "playlist_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 1,
+            "maxItems": 25,
+            "description": "The playlists the item comes off, by ID; at most 25."
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Leave it out to preview: nothing changes, and the answer has a preview_id. Only after the person has seen the preview and said yes: true, with the same arguments and that preview_id."
+          },
+          "preview_id": {
+            "type": "string",
+            "description": "With confirm: the preview_id the preview answered (prv_ and 20 hex characters). It works once, for 15 minutes, for exactly the arguments it was made for."
+          }
+        },
+        "required": [
+          "item_kind",
+          "item_id",
+          "playlist_ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "create_playlist",
+      "description": "Make a new playlist with a name: empty, or with items of the library (images, videos, slides or app instances) in play order, each for a duration. Two calls: the first previews and changes nothing (the playlist and its line-up, whether its items land as a draft, and a preview_id); show the preview to the person, and only once they say yes, call again with the same arguments, confirm: true and the preview_id. The new playlist plays on no screen until someone puts it on one in the CMS. Nothing is removed or deleted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "The new playlist's name, one line."
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 50,
+            "description": "The library items it plays, in play order; at most 50. Left out: an empty playlist, to add items to later.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "item_kind": {
+                  "type": "string",
+                  "enum": [
+                    "image",
+                    "video",
+                    "slide",
+                    "app"
+                  ],
+                  "description": "The item's kind, as the library names it."
+                },
+                "item_id": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "The library item's ID."
+                },
+                "duration_seconds": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 86400,
+                  "description": "How many seconds the item plays each time. Left out: its own duration. A video always plays for its own length, so leave it out for a video, and for an app that plays its own length (a Menu Board showing a page at a time)."
+                }
+              },
+              "required": [
+                "item_kind",
+                "item_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Leave it out to preview: nothing changes, and the answer has a preview_id. Only after the person has seen the preview and said yes: true, with the same arguments and that preview_id."
+          },
+          "preview_id": {
+            "type": "string",
+            "description": "With confirm: the preview_id the preview answered (prv_ and 20 hex characters). It works once, for 15 minutes, for exactly the arguments it was made for."
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "update_playlist_entry",
+      "description": "Change one entry of a playlist: move it to another position, change how long it plays each time, or both. The entry is a library item (an image, video, slide or app instance) in the playlist; when the item is in it more than once, entry_position says which entry. Positions are the playlist tool's line_up positions; for a person who must use drafts, the draft's when one waits (the preview's entries list them). Two calls: the first previews and changes nothing (the entry now and after, the screens the playlist plays on, whether it lands as a draft, and a preview_id); show the preview to the person, and only once they say yes, call again with the same arguments, confirm: true and the preview_id. Nothing is removed or deleted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "playlist_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The playlist, by ID."
+          },
+          "item_kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "slide",
+              "app",
+              "pdf",
+              "image_editor"
+            ],
+            "description": "The item's kind, as the library names it."
+          },
+          "item_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The library item's ID."
+          },
+          "entry_position": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Which entry of the item, by its position in the playlist (1 is first), as the playlist tool's line_up or the preview's entries list them. Needed only when the item is in the playlist more than once."
+          },
+          "move_to": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The entry's position after the change: 1 is first; past the end, last. Left out: it stays where it is."
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 86400,
+            "description": "How many seconds the entry plays each time. Left out: as it is. A video always plays for its own length, so leave it out for a video, and for an app that plays its own length (a Menu Board showing a page at a time)."
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Leave it out to preview: nothing changes, and the answer has a preview_id. Only after the person has seen the preview and said yes: true, with the same arguments and that preview_id."
+          },
+          "preview_id": {
+            "type": "string",
+            "description": "With confirm: the preview_id the preview answered (prv_ and 20 hex characters). It works once, for 15 minutes, for exactly the arguments it was made for."
+          }
+        },
+        "required": [
+          "playlist_id",
+          "item_kind",
+          "item_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "create_slide",
+      "description": "Make a new slide in the library from a template of the gallery (slide_templates), with new text in its text boxes by text_box_id; the boxes not given text keep the template's sample text. Two calls: the first previews and changes nothing (each text box's text now and after, and a preview_id); show the preview to the person, and only once they say yes, call again with the same arguments, confirm: true and the preview_id. The slide plays nowhere until it is added to a playlist (add_to_playlist). Nothing is removed or deleted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "template_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The template's ID, as slide_templates answers it."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "The new slide's name in the library, one line. Left out: the template's name."
+          },
+          "texts": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "properties": {
+                "text_box_id": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "description": "The text box, by the text_box_id slide or slide_templates answers for it."
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "description": "Its new text; lines as \\n."
+                }
+              },
+              "required": [
+                "text_box_id",
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "description": "New text for text boxes of the design, each box once: at most 20 boxes, 1000 characters a box and 5000 in all. A box a dataset fills cannot be given text."
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Leave it out to preview: nothing changes, and the answer has a preview_id. Only after the person has seen the preview and said yes: true, with the same arguments and that preview_id."
+          },
+          "preview_id": {
+            "type": "string",
+            "description": "With confirm: the preview_id the preview answered (prv_ and 20 hex characters). It works once, for 15 minutes, for exactly the arguments it was made for."
+          }
+        },
+        "required": [
+          "template_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "update_slide_text",
+      "description": "Give text boxes of one of this account's slides new text by text_box_id (slide answers them); every other box keeps its text. Two calls: the first previews and changes nothing (each text box's text now and after, the screens that will show it, and a preview_id); show the preview to the person, and only once they say yes, call again with the same arguments, confirm: true and the preview_id. As a save in the Slide Creator, the new text shows at once on every screen that plays the slide, never as a draft. Nothing is removed or deleted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slide_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The slide's ID, as slide answers it (a slide's item_id in a line-up)."
+          },
+          "texts": {
+            "minItems": 1,
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "properties": {
+                "text_box_id": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "description": "The text box, by the text_box_id slide or slide_templates answers for it."
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "description": "Its new text; lines as \\n."
+                }
+              },
+              "required": [
+                "text_box_id",
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "description": "New text for text boxes of the design, each box once: at most 20 boxes, 1000 characters a box and 5000 in all. A box a dataset fills cannot be given text."
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Leave it out to preview: nothing changes, and the answer has a preview_id. Only after the person has seen the preview and said yes: true, with the same arguments and that preview_id."
+          },
+          "preview_id": {
+            "type": "string",
+            "description": "With confirm: the preview_id the preview answered (prv_ and 20 hex characters). It works once, for 15 minutes, for exactly the arguments it was made for."
+          }
+        },
+        "required": [
+          "slide_id",
+          "texts"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "publish",
+      "description": "Publish the draft of a playlist, or of a screen's own line-up, so that the screens play it. On an account with Draft/Publish on, changes wait as drafts until someone who may publish publishes them. Give playlist_id or screen_id. Two calls: the first previews and changes nothing (what plays now and what goes live, on which screens, from when, and a preview_id); show the preview to the person, and only once they say yes, call again with the same arguments, confirm: true and the preview_id. Refused, the draft kept as it is, for a person who may not publish, when no draft waits, and for a draft holding an app the account's plan does not include.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "playlist_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The playlist whose draft to publish. Give this or screen_id."
+          },
+          "screen_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The screen whose own line-up's draft to publish (not its schedule events'). Give this or playlist_id."
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Leave it out to preview: nothing changes, and the answer has a preview_id. Only after the person has seen the preview and said yes: true, with the same arguments and that preview_id."
+          },
+          "preview_id": {
+            "type": "string",
+            "description": "With confirm: the preview_id the preview answered (prv_ and 20 hex characters). It works once, for 15 minutes, for exactly the arguments it was made for."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}

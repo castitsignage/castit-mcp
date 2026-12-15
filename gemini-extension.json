@@ -1,0 +1,11 @@
+{
+  "name": "castit",
+  "version": "0.1.0",
+  "description": "Run Castit digital signage from Gemini CLI: see which screens are online, make slides from Castit's templates and put them in playlists on a schedule, through the hosted Castit MCP server. Sign in with your Castit login; nothing to install or run.",
+  "mcpServers": {
+    "castit": {
+      "type": "http",
+      "url": "https://app.castit.nl/client-mcp"
+    }
+  }
+}
