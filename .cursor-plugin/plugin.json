@@ -1,0 +1,22 @@
+{
+  "name": "castit",
+  "version": "0.1.0",
+  "description": "Run Castit digital signage from chat: see which screens are online and what each plays, make slides from Castit's templates, put them in playlists on a schedule, and publish. Every change is previewed first. Hosted by Castit; sign in with your Castit login.",
+  "author": {
+    "name": "GuideLites DOO",
+    "email": "support@castit.nl"
+  },
+  "homepage": "https://castitsignage.com/resources/ai-connections",
+  "repository": "https://github.com/castitsignage/castit-mcp",
+  "license": "MIT",
+  "keywords": [
+    "castit",
+    "digital-signage",
+    "signage",
+    "screens",
+    "playlists",
+    "mcp"
+  ],
+  "logo": "assets/logo.png",
+  "mcpServers": "mcp.json"
+}
