@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Castit">
+  <defs>
+    <linearGradient id="castit-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#74d1ad"/>
+      <stop offset="1" stop-color="#5199bc"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="126" fill="url(#castit-bg)"/>
+  <g fill="#ffffff" transform="translate(-31.625 180.444) scale(1.08625)">
+    <path d="M804.81,403.66c-54.49,0-98.82-44.12-98.83-98.36h0s-115.64,0-115.64,0h0c0,54.24-44.33,98.36-98.83,98.36h-177.04c-54.49,0-98.83-44.12-98.83-98.36s44.33-98.36,98.83-98.36h194.83v-115.1h-194.83c-118.45,0-214.47,95.57-214.47,213.46h0c0,117.89,96.02,213.46,214.47,213.46h177.04c61.81,0,117.51-26.04,156.65-67.68,39.14,41.64,94.83,67.68,156.65,67.68h95.19v-115.1h-95.19Z"/>
+    <ellipse cx="648.93" cy="152.81" rx="62.38" ry="62.08"/>
+  </g>
+</svg>
