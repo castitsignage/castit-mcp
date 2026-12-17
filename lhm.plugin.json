@@ -2,7 +2,7 @@
   "identifier": "castit",
   "name": "Castit Digital Signage",
   "version": "0.1.0",
-  "description": "Hosted MCP server for Castit digital signage: see which screens are online and what each plays, make slides from Castit's templates, put them in playlists on a schedule, and publish. Every change is previewed first and made only after you say yes. Sign in with your Castit login (OAuth).",
+  "description": "Hosted MCP server for Castit digital signage: see which screens are online and what each plays, make slides from Castit's templates, add images and videos from a link, put them in playlists on a schedule, and publish. Every change to your screens is previewed first and made only after you say yes. Sign in with your Castit login (OAuth).",
   "author": "GuideLites DOO",
   "authorUrl": "https://castitsignage.com",
   "homepage": "https://castitsignage.com/resources/ai-connections",
@@ -21,7 +21,7 @@
   "tools": [
     {
       "name": "whoami",
-      "description": "Who this connection is signed in as, and what they may do. account: its name, its plan (essential, professional or enterprise), draft_publish (whether changes to screens wait as a draft until someone who may publish publishes them) and departments_on (whether screens are split into departments). member: the person's role (moderator, member, content_editor or viewer; admin and reseller are the platform's staff and a dealer's), their departments (none when they see every screen) and may_publish. screens: of the screens this person sees, how many are online now, offline, or never_connected (no player of the screen has ever connected, or it has none). licences: player licences used (a player is on them) and free (a new player can be paired to them). scope: read, or read_write when this connection may make changes too. Never prices or invoices.",
+      "description": "Who this connection is signed in as, and what they may do. account: its name, its plan (essential, standard, team, professional or enterprise), plan_features (each plan feature, as its code, and whether the plan allows it: play_in_sync, team_roles, approval, departments, activity_log, brand_kit, pop_aggregates, dashboard_login, emergency_webhook, emergency_cap, video_wall, sensors), draft_publish (whether changes to screens wait as a draft until someone who may publish publishes them) and departments_on (whether screens are split into departments). member: the person's role (moderator, member, content_editor or viewer; admin and reseller are the platform's staff and a dealer's), their departments (none when they see every screen) and may_publish. screens: of the screens this person sees, how many are online now, offline, or never_connected (no player of the screen has ever connected, or it has none). licences: player licences used (a player is on them) and free (a new player can be paired to them). scope: read, or read_write when this connection may make changes too. Never prices or invoices.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -314,7 +314,7 @@
           },
           "schedule": {
             "type": "object",
-            "description": "The item's own schedule window, on the screens' clock: when it may play, wherever it plays. Left out, the item keeps the window it has. Give at least one field.",
+            "description": "The item's own schedule window, on the screens' clock: when it may play, wherever it plays. Given, it replaces the window the item has; left out, the item keeps it. Give at least one field.",
             "properties": {
               "start_date": {
                 "type": "string",
@@ -789,6 +789,34 @@
             "description": "With confirm: the preview_id the preview answered (prv_ and 20 hex characters). It works once, for 15 minutes, for exactly the arguments it was made for."
           }
         },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_media_from_url",
+      "description": "Add an image or a video from a public https:// link to the account's library, for add_to_playlist. The link must lead to the file itself (a .jpg, .png or .mp4, say), not to a page that shows it. It is fetched and added on this call: there is no preview, and nothing plays it until add_to_playlist adds it. Answers the new item's kind and item_id. The plan's per-file size limit applies, and on the Essential plan a video's length limit. Refused, with nothing added: a link that is not https, one that leads to a private or local address, a file over the limit, and a file that is not an image or a video.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "A public https:// link to the image or video file."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "What to call it in the library. Left out: the file's name in the link."
+          },
+          "folder": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "The name of the library folder to add it to, as the library tool names folders. Left out: the top of the library."
+          }
+        },
+        "required": [
+          "url"
+        ],
         "additionalProperties": false
       }
     }

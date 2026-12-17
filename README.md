@@ -1,6 +1,6 @@
 # Castit MCP server
 
-Run your [Castit](https://castitsignage.com) digital signage from the AI app you already use: Claude, ChatGPT, Mistral Vibe, VS Code, Grok Build (formerly Cursor), Grok or Dust. Ask "Which of my screens are offline?" or "Make a slide for tomorrow's special and show it from 11:00 to 15:00", and the app does it through Castit's hosted Model Context Protocol (MCP) server. You see every change first, and nothing changes until you say yes.
+Run your [Castit](https://castitsignage.com) digital signage from the AI app you already use: Claude, ChatGPT, Mistral Vibe, VS Code, Grok Build (formerly Cursor), Grok or Dust. Ask "Which of my screens are offline?" or "Make a slide for tomorrow's special and show it from 11:00 to 15:00", and the app does it through Castit's hosted Model Context Protocol (MCP) server. You see every change to your screens first, and it is made only once you say yes.
 
 - **Address:** `https://app.castit.nl/client-mcp`
 - **Transport:** Streamable HTTP
@@ -23,7 +23,7 @@ Ask in your own words, for example:
 
 ## What it can do
 
-16 tools: 8 that read and 8 that make a change, each change previewed first. When you connect, you choose what the app may do: **Read only** (the 8 read tools) or **Read and change** (all 16).
+17 tools: 8 that read and 9 that make a change. Every change is previewed first, except adding an image or a video from a link to your library. When you connect, you choose what the app may do: **Read only** (the 8 read tools) or **Read and change** (all 17).
 
 | Tool | What it does | Kind |
 | --- | --- | --- |
@@ -43,12 +43,15 @@ Ask in your own words, for example:
 | `create_playlist` | Make a new playlist | change, previewed |
 | `update_playlist_entry` | Change an entry of a playlist | change, previewed |
 | `publish` | Publish a draft | change, previewed |
+| `add_media_from_url` | Add an image or a video from a public link to your library | change, no preview: nothing plays it until it is in a playlist |
 
 Every tool declares MCP annotations (read-only, destructive, open-world), so the app knows which ones change your account.
 
-## You see every change first
+## You approve every change to your screens
 
-Before anything changes, the AI app shows you what will change: which slide or item, on which playlists and screens, what is there now and what will be there after, and from when. Castit makes the change only after you say yes. If you say no, or say nothing, nothing changes.
+Before a slide, a playlist or a screen changes, the AI app shows you what will change: which slide or item, on which playlists and screens, what is there now and what will be there after, and from when. Castit makes the change only after you say yes. If you say no, or say nothing, nothing changes.
+
+The one change without this step is adding an image or a video from a link to your library. It's added at once, because nothing plays it until it's in a playlist, and putting it there is shown to you first, like any other change.
 
 A change from an AI app follows the same rules as one you make in Castit yourself: the departments you may work in and, if your account uses Draft/Publish, whether your change goes to a draft first and whether you may publish it. The change is saved under your name, and the Activity log shows which AI app made it, for example "via Claude".
 
@@ -57,9 +60,9 @@ A change from an AI app follows the same rules as one you make in Castit yoursel
 - It can't delete anything. Taking an item off a playlist leaves it in your library.
 - It can't see or change your plan, payments or invoices.
 - It can't see or change members, their access, their passwords or how they sign in.
-- It doesn't upload files from the chat. Put images and videos in your Castit library first, and the AI app can then use them.
+- It doesn't take files from the chat yet. Give it a public link to the image or video, or put it in your Castit library yourself, and the AI app can then use it.
 - It doesn't control your players: it can't restart a screen, switch one off or take a screenshot of it.
-- It changes nothing you haven't approved.
+- It changes nothing on your screens that you haven't approved.
 
 ## Who can connect
 
