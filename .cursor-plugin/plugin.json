@@ -1,7 +1,7 @@
 {
   "name": "castit",
   "version": "0.1.0",
-  "description": "Run Castit digital signage from chat: see which screens are online and what each plays, make slides from Castit's templates, put them in playlists on a schedule, and publish. Every change is previewed first. Hosted by Castit; sign in with your Castit login.",
+  "description": "Run Castit digital signage from chat: see which screens are online and what each plays, make slides from Castit's templates, add images and videos from a link, put them in playlists on a schedule, and publish. Every change to your screens is previewed first. Hosted by Castit; sign in with your Castit login.",
   "author": {
     "name": "GuideLites DOO",
     "email": "support@castit.nl"
