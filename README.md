@@ -82,11 +82,15 @@ When you connect, Castit's sign-in opens. Sign in as you always do, with your tw
 
 ### Claude
 
-1. In Claude, open **Customize > Connectors**.
-2. Choose **Add custom connector**. Name it Castit and paste the address above.
-3. Choose **Connect**, sign in to Castit, and choose **Allow**.
+Castit is in Claude's connectors directory.
 
-On Claude Free you can add one custom connector. On Claude Team and Enterprise, an Owner adds the connector once for the organization, and then each person connects with their own Castit login. A connector you add on claude.ai also works in the Claude desktop and mobile apps.
+1. In Claude, open **Customize > Connectors**. If the sidebar shows **Plugins** instead, open **Plugins**.
+2. Search for Castit and open it.
+3. Choose **Connect to Claude** or **Add**, sign in to Castit, and choose **Allow**.
+
+On Claude Team and Enterprise, an Owner adds Castit once for the organization, and then each person connects with their own Castit login. On Claude Team, a member who may not add it sees **Request**, which asks the organization's Owners. Once connected, Castit also works in the Claude desktop and mobile apps.
+
+Did you add Castit earlier as a custom connector, with the address above? It keeps working.
 
 ### ChatGPT
 
