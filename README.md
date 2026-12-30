@@ -68,7 +68,7 @@ A change from an AI app follows the same rules as one you make in Castit yoursel
 
 - **Moderators, Members and Content editors** can connect. Each can do what their role allows in Castit.
 - **Viewers can't connect.** Ask a Moderator of your account for another role.
-- **Only Castit's own CMS, at app.castit.nl.** If your organization uses Castit under a partner's own brand and address, or a Castit partner looks after your account, AI connections aren't available for it yet.
+- **Only Castit's own CMS, at app.castit.nl.** If your organization uses Castit under a partner's own brand and address, AI connections aren't available for it yet. Accounts a Castit partner looks after can connect.
 - **A partner's staff account can't connect.**
 - **A Moderator can switch AI connections off** for the whole account.
 
